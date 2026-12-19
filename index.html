@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Stock Position Size Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--muted:#91a2b8;--text:#eef4fb;--line:#26364b;--green:#32d296;--red:#ff7185;--blue:#6ea8fe}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh;padding:28px 16px}
+.wrap{max-width:760px;margin:auto}.top{margin-bottom:22px}.eyebrow{color:var(--green);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:8px 0}p{color:var(--muted);margin:8px 0}.card{background:rgba(18,29,46,.96);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 14px 40px #0002}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:7px}label{font-size:.9rem;color:#cbd7e5;font-weight:600}input{width:100%;background:#0b1422;color:var(--text);border:1px solid #30435c;border-radius:10px;padding:13px 12px;font:inherit;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6ea8fe22}.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.quick button,.actions button{border:1px solid #344861;background:#1a2a40;color:var(--text);border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}.quick button:hover,.actions button:hover{border-color:var(--blue)}.results{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{background:#0c1726;border:1px solid #26384e;border-radius:12px;padding:14px}.metric small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:5px}.metric strong{font-size:1.35rem;overflow-wrap:anywhere}.hero{grid-column:1/-1;background:linear-gradient(110deg,#123b35,#102b37);border-color:#216452}.hero strong{font-size:2rem;color:var(--green)}.positive{color:var(--green)}.negative{color:var(--red)}.details{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}.details:last-child{border:0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.actions button.primary{background:#17664f;border-color:#25866a}.notice{font-size:.82rem;color:var(--muted);margin-top:15px}.error{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:12px}.footer{text-align:center;color:var(--muted);font-size:.8rem;margin:24px 0 8px}@media(max-width:540px){body{padding:20px 12px}.card{padding:16px}.grid{grid-template-columns:1fr}.results{gap:8px}.metric{padding:11px}.metric strong{font-size:1.15rem}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="eyebrow">Trading risk tool</div><h1>Stock Position Size Calculator</h1><p>Calculate how many shares you can buy based on your capital, risk and stop-loss.</p></header>
+<section class="card"><h2>Trade details</h2><div class="grid">
+<div class="field"><label for="capital">Trading capital (₹)</label><input id="capital" type="number" min="0" step="0.01" value="5000"></div>
+<div class="field"><label for="risk">Risk per trade (%)</label><input id="risk" type="number" min="0.01" max="100" step="0.1" value="1"><div class="quick"><button data-risk="0.5">0.5%</button><button data-risk="1">1%</button><button data-risk="1.5">1.5%</button><button data-risk="2">2%</button></div></div>
+<div class="field"><label for="entry">Entry price (₹)</label><input id="entry" type="number" min="0" step="0.01" value="100"></div>
+<div class="field"><label for="stop">Stop-loss price (₹)</label><input id="stop" type="number" min="0" step="0.01" value="97"></div>
+<div class="field"><label for="target">Target price (₹) — optional</label><input id="target" type="number" min="0" step="0.01" placeholder="e.g. 106"></div>
+</div><div id="error" class="error" aria-live="polite"></div></section>
+<section class="card"><h2>Your position size</h2><div class="results">
+<div class="metric hero"><small>SHARES TO BUY (WHOLE SHARES)</small><strong id="quantity">16 shares</strong></div>
+<div class="metric"><small>Risk budget</small><strong id="budget">₹50.00</strong></div>
+<div class="metric"><small>Risk per share</small><strong id="perShare">₹3.00</strong></div>
+<div class="metric"><small>Investment required</small><strong id="investment">₹1,600.00</strong></div>
+<div class="metric"><small>Remaining capital</small><strong id="remaining">₹3,400.00</strong></div>
+</div><div style="margin-top:14px">
+<div class="details"><span>Planned loss at stop-loss</span><b id="loss" class="negative">₹48.00</b></div>
+<div class="details"><span>Potential profit at target</span><b id="profit" class="positive">—</b></div>
+<div class="details"><span>Risk : reward</span><b id="rr">—</b></div>
+<div class="details"><span>Quantity by risk limit</span><b id="riskQty">16 shares</b></div>
+<div class="details"><span>Quantity affordable with capital</span><b id="cashQty">50 shares</b></div>
+</div><div class="actions"><button class="primary" id="copy">Copy calculation</button><button id="reset">Reset example</button></div>
+<p class="notice">Calculation assumes a cash equity long trade without leverage. Quantity is rounded down and capped by available capital. Brokerage, taxes, slippage and gap risk are not included; actual losses can exceed the planned amount.</p></section>
+<div class="footer">A planning aid, not a trade recommendation.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);const ids=['capital','risk','entry','stop','target'];const fmt=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calculate(){const c=Number($('capital').value),r=Number($('risk').value),e=Number($('entry').value),s=Number($('stop').value),t=Number($('target').value);let msg='';if(!(c>0))msg='Enter capital greater than zero.';else if(!(r>0&&r<=100))msg='Risk must be greater than 0% and no more than 100%.';else if(!(e>0))msg='Enter a valid entry price.';else if(!(s>0&&s<e))msg='For a long trade, stop-loss must be greater than zero and below entry.';
+$('error').textContent=msg;if(msg){['quantity','budget','perShare','investment','remaining','loss','profit','rr','riskQty','cashQty'].forEach(id=>$(id).textContent='—');return null}
+const budget=c*r/100,per=e-s,riskQty=Math.floor(budget/per),cashQty=Math.floor(c/e),qty=Math.max(0,Math.min(riskQty,cashQty)),investment=qty*e,loss=qty*per,profit=t>e?qty*(t-e):null,rr=t>e?(t-e)/per:null;
+$('quantity').textContent=qty+' shares';$('budget').textContent=fmt(budget);$('perShare').textContent=fmt(per);$('investment').textContent=fmt(investment);$('remaining').textContent=fmt(c-investment);$('loss').textContent=fmt(loss);$('profit').textContent=profit===null?'—':fmt(profit);$('rr').textContent=rr===null?'—':'1 : '+rr.toFixed(2);$('riskQty').textContent=riskQty+' shares';$('cashQty').textContent=cashQty+' shares';if(qty===0)$('error').textContent='Your risk budget or available capital is too small to buy one share.';return {c,r,e,s,t,budget,per,riskQty,cashQty,qty,investment,loss,profit,rr};}
+ids.forEach(id=>$(id).addEventListener('input',calculate));document.querySelectorAll('[data-risk]').forEach(b=>b.addEventListener('click',()=>{$('risk').value=b.dataset.risk;calculate()}));$('reset').addEventListener('click',()=>{Object.assign($('capital'),{value:5000});$('risk').value=1;$('entry').value=100;$('stop').value=97;$('target').value=106;calculate()});$('copy').addEventListener('click',async()=>{const x=calculate();if(!x)return;const text=`Stock Position Size Calculation\nCapital: ${fmt(x.c)}\nRisk: ${x.r}% (${fmt(x.budget)})\nEntry: ${fmt(x.e)}\nStop-loss: ${fmt(x.s)}\nQuantity: ${x.qty} shares\nInvestment: ${fmt(x.investment)}\nPlanned loss: ${fmt(x.loss)}\nTarget: ${x.t>0?fmt(x.t):'Not set'}\nPotential profit: ${x.profit===null?'Not set':fmt(x.profit)}`;try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy calculation',1400)}catch(e){$('error').textContent='Clipboard access unavailable. You can select and copy the results manually.'}});calculate();
+</script></body></html>
